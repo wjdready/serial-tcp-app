@@ -24,8 +24,10 @@ export default function ReceiveArea({ messages, onClear, onAddSentData }: Receiv
   const [highlightEnabled, setHighlightEnabled] = useState(true);
   const [showSentData, setShowSentData] = useState(true); // 是否显示发送的数据
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
+  const [autoScrollLocked, setAutoScrollLocked] = useState(false); // 自动滚动是否被锁定
   const [fontSize, setFontSize] = useState(13);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const isUserScrolling = useRef(false); // 标记用户是否正在手动滚动
 
   // 添加发送数据的方法
   const addSentData = (data: string) => {
@@ -67,11 +69,46 @@ export default function ReceiveArea({ messages, onClear, onAddSentData }: Receiv
   }, [messages]);
 
   useEffect(() => {
-    if (scrollRef.current && shouldAutoScroll) {
+    if (scrollRef.current && shouldAutoScroll && !autoScrollLocked) {
+      isUserScrolling.current = true; // 标记为程序滚动
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
       setShouldAutoScroll(false); // 滚动后重置标志
+      // 延迟重置标记，避免触发滚动监听
+      setTimeout(() => {
+        isUserScrolling.current = false;
+      }, 100);
     }
-  }, [packets, shouldAutoScroll]);
+  }, [packets, shouldAutoScroll, autoScrollLocked]);
+
+  // 监听用户手动滚动
+  useEffect(() => {
+    const scrollElement = scrollRef.current;
+    if (!scrollElement) return;
+
+    let lastScrollTop = scrollElement.scrollTop;
+
+    const handleScroll = () => {
+      if (isUserScrolling.current) return; // 忽略程序触发的滚动
+
+      const { scrollTop, scrollHeight, clientHeight } = scrollElement;
+      const isAtBottom = Math.abs(scrollHeight - scrollTop - clientHeight) < 5;
+      const isScrollingUp = scrollTop < lastScrollTop;
+
+      // 只有当用户向上滚动且不在底部时才锁定
+      if (isScrollingUp && !isAtBottom && !autoScrollLocked) {
+        setAutoScrollLocked(true);
+      }
+      // 如果用户滚动到底部，解锁自动滚动
+      else if (isAtBottom && autoScrollLocked) {
+        setAutoScrollLocked(false);
+      }
+
+      lastScrollTop = scrollTop;
+    };
+
+    scrollElement.addEventListener('scroll', handleScroll);
+    return () => scrollElement.removeEventListener('scroll', handleScroll);
+  }, [autoScrollLocked]);
 
   // Ctrl + 滚轮缩放
   useEffect(() => {
@@ -174,6 +211,12 @@ export default function ReceiveArea({ messages, onClear, onAddSentData }: Receiv
   const handleClear = () => {
     setPackets([]);
     onClear();
+  };
+
+  // 手动解锁自动滚动并滚动到底部
+  const handleUnlockAutoScroll = () => {
+    setAutoScrollLocked(false);
+    setShouldAutoScroll(true);
   };
 
   // 切换单个数据包的格式化状态
@@ -310,6 +353,15 @@ export default function ReceiveArea({ messages, onClear, onAddSentData }: Receiv
             />
             显示发送
           </label>
+          {autoScrollLocked && (
+            <button
+              className="btn-unlock-scroll"
+              onClick={handleUnlockAutoScroll}
+              title="点击滚动到底部并恢复自动滚动"
+            >
+              🔒 已锁定
+            </button>
+          )}
           <button className="btn-clear" onClick={handleClear}>
             清空
           </button>

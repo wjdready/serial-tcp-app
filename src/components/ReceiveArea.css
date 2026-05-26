@@ -1,7 +1,7 @@
 .receive-area {
   display: flex;
   flex-direction: column;
-  height: 50%;
+  height: 100%;
   border-bottom: 1px solid #ddd;
 }
 
@@ -56,6 +56,31 @@
 
 .btn-clear:hover {
   background-color: #5a6268;
+}
+
+.btn-unlock-scroll {
+  padding: 6px 12px;
+  background-color: #ffc107;
+  color: #333;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  animation: pulse 2s infinite;
+}
+
+.btn-unlock-scroll:hover {
+  background-color: #ffca2c;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 .receive-content {

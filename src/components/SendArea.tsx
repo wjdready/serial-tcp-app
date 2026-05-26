@@ -1,10 +1,37 @@
 import { useState, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import Editor from 'react-simple-code-editor';
-import { highlight, languages } from 'prismjs';
-import 'prismjs/components/prism-json';
-import 'prismjs/themes/prism-tomorrow.css';
+import CodeMirror from '@uiw/react-codemirror';
+import { json5 } from 'codemirror-json5';
+import { EditorView } from '@codemirror/view';
+import { tags as t } from '@lezer/highlight';
+import { createTheme } from '@uiw/codemirror-themes';
 import './SendArea.css';
+
+// 使用与 vscDarkPlus 完全相同的颜色值
+const vscDarkTheme = createTheme({
+  theme: 'dark',
+  settings: {
+    background: '#1e1e1e',
+    foreground: '#d4d4d4',
+    caret: '#aeafad',
+    selection: '#264f78',
+    selectionMatch: '#264f78',
+    lineHighlight: '#2a2a2a',
+    gutterBackground: '#1e1e1e',
+    gutterForeground: '#858585',
+  },
+  styles: [
+    { tag: t.comment, color: '#858585' },                   // 注释 - 灰色
+    { tag: t.lineComment, color: '#858585' },               // 单行注释 - 灰色
+    { tag: t.blockComment, color: '#858585' },              // 多行注释 - 灰色
+    { tag: t.propertyName, color: '#9cdcfe' },              // JSON 键名 - 浅蓝色
+    { tag: t.string, color: '#ce9178' },                    // 字符串值 - 橙色
+    { tag: t.number, color: '#b5cea8' },                    // 数字 - 浅绿色
+    { tag: [t.bool, t.null], color: '#569cd6' },            // 布尔值和null - 蓝色
+    { tag: [t.paren, t.bracket, t.brace], color: '#ffd700' },   // 括号 - 金色
+    { tag: t.punctuation, color: '#d4d4d4' },               // 标点 - 浅灰色
+  ],
+});
 
 interface SendAreaProps {
   isConnected: boolean;
@@ -188,20 +215,24 @@ export default function SendArea({ isConnected }: SendAreaProps) {
 
       <div className="send-content-wrapper" ref={editorRef}>
         {highlightEnabled && !hexMode ? (
-          <Editor
+          <CodeMirror
             value={sendText}
-            onValueChange={setSendText}
-            highlight={(code: string) => highlight(code, languages.json, 'json')}
-            padding={15}
-            style={{
-              fontFamily: '"JetBrains Mono", "Fira Code", "Consolas", "Monaco", "Courier New", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif, monospace',
-              fontSize: fontSize,
-              backgroundColor: '#1e1e1e',
-              color: '#d4d4d4',
-              minHeight: '100%',
-              outline: 'none',
+            onChange={(value) => setSendText(value)}
+            extensions={[
+              json5(),
+              EditorView.lineWrapping,
+            ]}
+            theme={vscDarkTheme}
+            basicSetup={{
+              lineNumbers: false,
+              foldGutter: false,
+              highlightActiveLine: false,
             }}
-            textareaClassName="code-editor-textarea"
+            style={{
+              fontSize: `${fontSize}px`,
+              height: '100%',
+              fontFamily: '"JetBrains Mono", "Fira Code", "Consolas", "Monaco", "Courier New", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif, monospace',
+            }}
             placeholder="输入要发送的数据...&#10;支持多行和注释"
           />
         ) : (

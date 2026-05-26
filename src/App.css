@@ -27,13 +27,44 @@ body {
 }
 
 .left-panel {
-  width: 300px;
   flex-shrink: 0;
+}
+
+.resizer-vertical {
+  width: 4px;
+  background-color: #ddd;
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.resizer-vertical:hover {
+  background-color: #007bff;
 }
 
 .right-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.receive-area-wrapper {
+  overflow: hidden;
+}
+
+.resizer-horizontal {
+  height: 4px;
+  background-color: #ddd;
+  cursor: row-resize;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.resizer-horizontal:hover {
+  background-color: #007bff;
+}
+
+.send-area-wrapper {
   overflow: hidden;
 }
