@@ -28,6 +28,28 @@ pub struct AppState {
     connection: Arc<Mutex<ConnectionType>>,
 }
 
+// 内部断开连接函数，不暴露给前端
+async fn disconnect_internal(state: &State<'_, AppState>) {
+    let old_connection = {
+        let mut conn = state.connection.lock().await;
+        let old = conn.clone();
+        *conn = ConnectionType::None;
+        old
+    };
+
+    match old_connection {
+        ConnectionType::Serial(port) => {
+            let mut port_guard = port.lock().await;
+            *port_guard = None;
+        }
+        ConnectionType::Tcp(stream) => {
+            let mut stream_guard = stream.lock().await;
+            *stream_guard = None;
+        }
+        ConnectionType::None => {}
+    }
+}
+
 #[tauri::command]
 async fn list_serial_ports() -> Result<Vec<String>, String> {
     let ports = serialport::available_ports().map_err(|e| e.to_string())?;
@@ -40,6 +62,9 @@ async fn connect_serial(
     state: State<'_, AppState>,
     app: AppHandle,
 ) -> Result<(), String> {
+    // 先断开旧连接
+    disconnect_internal(&state).await;
+
     let port = serialport::new(&config.port, config.baud_rate)
         .timeout(std::time::Duration::from_millis(100))
         .open()
@@ -87,6 +112,9 @@ async fn connect_tcp(
     state: State<'_, AppState>,
     app: AppHandle,
 ) -> Result<(), String> {
+    // 先断开旧连接
+    disconnect_internal(&state).await;
+
     let addr = format!("{}:{}", config.host, config.port);
     let stream = TcpStream::connect(&addr)
         .await
@@ -157,7 +185,7 @@ async fn send_data(data: String, state: State<'_, AppState>) -> Result<(), Strin
 
 #[tauri::command]
 async fn disconnect(state: State<'_, AppState>) -> Result<(), String> {
-    *state.connection.lock().await = ConnectionType::None;
+    disconnect_internal(&state).await;
     Ok(())
 }
 
