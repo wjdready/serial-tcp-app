@@ -65,7 +65,7 @@
   padding: 15px;
   border: none;
   resize: none;
-  font-family: 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', 'Microsoft YaHei', '微软雅黑', 'SimHei', '黑体', sans-serif, monospace;
   font-size: 14px;
   line-height: 1.5;
   background-color: #fff;
@@ -89,7 +89,7 @@
   padding: 15px;
   border: none;
   resize: none;
-  font-family: 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', 'Microsoft YaHei', '微软雅黑', 'SimHei', '黑体', sans-serif, monospace;
   font-size: 14px;
   line-height: 1.5;
   background-color: #1e1e1e !important;

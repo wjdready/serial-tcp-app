@@ -194,7 +194,7 @@ export default function SendArea({ isConnected }: SendAreaProps) {
             highlight={(code: string) => highlight(code, languages.json, 'json')}
             padding={15}
             style={{
-              fontFamily: '"Courier New", monospace',
+              fontFamily: '"JetBrains Mono", "Fira Code", "Consolas", "Monaco", "Courier New", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体", sans-serif, monospace',
               fontSize: fontSize,
               backgroundColor: '#1e1e1e',
               color: '#d4d4d4',

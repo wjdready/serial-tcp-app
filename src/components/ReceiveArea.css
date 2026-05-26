@@ -87,7 +87,7 @@
 .packet-timestamp {
   font-size: 11px;
   color: #6c757d;
-  font-family: 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', 'Microsoft YaHei', '微软雅黑', 'SimHei', '黑体', sans-serif, monospace;
 }
 
 .btn-format-mini {
@@ -111,7 +111,7 @@
 .packet-text {
   margin: 0;
   padding: 8px;
-  font-family: 'Courier New', monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', 'Microsoft YaHei', '微软雅黑', 'SimHei', '黑体', sans-serif, monospace;
   font-size: 13px;
   color: #d4d4d4;
   white-space: pre-wrap;
@@ -126,6 +126,7 @@
   white-space: pre-wrap !important;
   word-break: break-all !important;
   overflow-wrap: break-word !important;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', 'Microsoft YaHei', '微软雅黑', 'SimHei', '黑体', sans-serif, monospace !important;
 }
 
 .data-packet code {
@@ -134,9 +135,11 @@
   overflow-wrap: break-word !important;
   font-size: inherit !important;
   line-height: 1.5 !important;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', 'Microsoft YaHei', '微软雅黑', 'SimHei', '黑体', sans-serif, monospace !important;
 }
 
 .data-packet span {
   font-size: inherit !important;
+  font-family: inherit !important;
 }
 
