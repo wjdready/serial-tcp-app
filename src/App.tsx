@@ -36,6 +36,11 @@ function App() {
     setReceivedMessages([]);
   };
 
+  const handleAddSentData = (_data: string) => {
+    // 这个函数会被传递给 ReceiveArea，但实际逻辑在 ReceiveArea 内部
+    // 这里只是为了满足接口要求
+  };
+
   return (
     <div className="app-container">
       <div className="left-panel">
@@ -46,7 +51,11 @@ function App() {
         />
       </div>
       <div className="right-panel">
-        <ReceiveArea messages={receivedMessages} onClear={handleClearReceive} />
+        <ReceiveArea
+          messages={receivedMessages}
+          onClear={handleClearReceive}
+          onAddSentData={handleAddSentData}
+        />
         <SendArea isConnected={isConnected} />
       </div>
     </div>

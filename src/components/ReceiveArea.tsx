@@ -9,20 +9,46 @@ interface DataPacket {
   originalData: string; // 保存原始数据
   timestamp: Date;
   isFormatted: boolean;
+  type: 'send' | 'receive'; // 发送或接收
 }
 
 interface ReceiveAreaProps {
   messages: string[];
   onClear: () => void;
+  onAddSentData?: (data: string) => void; // 暴露添加发送数据的方法
 }
 
-export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
+export default function ReceiveArea({ messages, onClear, onAddSentData }: ReceiveAreaProps) {
   const [packets, setPackets] = useState<DataPacket[]>([]);
   const [autoFormat, setAutoFormat] = useState(false);
   const [highlightEnabled, setHighlightEnabled] = useState(true);
+  const [showSentData, setShowSentData] = useState(true); // 是否显示发送的数据
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
   const [fontSize, setFontSize] = useState(13);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 添加发送数据的方法
+  const addSentData = (data: string) => {
+    if (!showSentData) return; // 如果不显示发送数据，直接返回
+
+    const newPacket: DataPacket = {
+      id: Date.now(),
+      data: data,
+      originalData: data,
+      timestamp: new Date(),
+      isFormatted: false,
+      type: 'send',
+    };
+    setPackets((prev) => [...prev, newPacket]);
+    setShouldAutoScroll(true);
+  };
+
+  // 暴露方法给父组件
+  useEffect(() => {
+    if (onAddSentData) {
+      (window as any).__addSentDataToReceiveArea = addSentData;
+    }
+  }, [onAddSentData, showSentData]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -33,6 +59,7 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
         originalData: rawData,
         timestamp: new Date(),
         isFormatted: autoFormat,
+        type: 'receive',
       };
       setPackets((prev) => [...prev, newPacket]);
       setShouldAutoScroll(true); // 新消息到达时允许自动滚动
@@ -177,11 +204,18 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
   };
 
   const renderPacket = (packet: DataPacket) => {
+    const arrow = packet.type === 'send' ? '↑' : '↓';
+    const arrowColor = packet.type === 'send' ? '#28a745' : '#007bff';
+    const borderColor = packet.type === 'send' ? '#28a745' : '#007bff';
+
     // 代码高亮独立于格式化
     if (highlightEnabled) {
       return (
-        <div key={packet.id} className="data-packet">
+        <div key={packet.id} className="data-packet" style={{ borderLeftColor: borderColor }}>
           <div className="packet-header-row">
+            <span style={{ color: arrowColor, fontWeight: 'bold', marginRight: '4px' }}>
+              {arrow}
+            </span>
             <div className="packet-timestamp">
               {packet.timestamp.toLocaleTimeString()}
             </div>
@@ -224,8 +258,11 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
 
     // 无高亮，纯文本显示
     return (
-      <div key={packet.id} className="data-packet">
+      <div key={packet.id} className="data-packet" style={{ borderLeftColor: borderColor }}>
         <div className="packet-header-row">
+          <span style={{ color: arrowColor, fontWeight: 'bold', marginRight: '4px' }}>
+            {arrow}
+          </span>
           <div className="packet-timestamp">
             {packet.timestamp.toLocaleTimeString()}
           </div>
@@ -264,6 +301,14 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
               onChange={(e) => setHighlightEnabled(e.target.checked)}
             />
             代码高亮
+          </label>
+          <label className="control-label">
+            <input
+              type="checkbox"
+              checked={showSentData}
+              onChange={(e) => setShowSentData(e.target.checked)}
+            />
+            显示发送
           </label>
           <button className="btn-clear" onClick={handleClear}>
             清空

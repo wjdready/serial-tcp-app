@@ -14,7 +14,7 @@ export default function SendArea({ isConnected }: SendAreaProps) {
   const [sendText, setSendText] = useState('');
   const [hexMode, setHexMode] = useState(false);
   const [removeComments, setRemoveComments] = useState(true);
-  const [autoMinify, setAutoMinify] = useState(false);
+  const [autoMinify, setAutoMinify] = useState(true); // 默认开启自动压缩
   const [highlightEnabled, setHighlightEnabled] = useState(true);
   const [showPreview, setShowPreview] = useState(false);
   const [fontSize, setFontSize] = useState(14);
@@ -31,48 +31,31 @@ export default function SendArea({ isConnected }: SendAreaProps) {
 
   // 智能压缩：移除多余空格，但保留字符串内的空格
   const minifyJSON = (text: string): string => {
+    // 1. 尝试直接解析完整 JSON
     try {
       const parsed = JSON.parse(text);
       return JSON.stringify(parsed);
     } catch {
-      // 如果不是有效 JSON，进行简单的空格压缩
-      // 保留引号内的内容
-      const parts: string[] = [];
-      let inString = false;
-      let stringChar = '';
-      let current = '';
+      // 2. 尝试提取并压缩带帧头帧尾的 JSON
+      const jsonMatch = text.match(/[\{\[][\s\S]*[\}\]]/);
+      if (jsonMatch) {
+        try {
+          const jsonStr = jsonMatch[0];
+          const parsed = JSON.parse(jsonStr);
+          const before = text.substring(0, jsonMatch.index);
+          const after = text.substring(jsonMatch.index! + jsonStr.length);
+          const minified = JSON.stringify(parsed);
 
-      for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        const prevChar = i > 0 ? text[i - 1] : '';
-
-        if ((char === '"' || char === "'") && prevChar !== '\\') {
-          if (!inString) {
-            inString = true;
-            stringChar = char;
-            // 添加之前累积的非字符串部分（去除多余空格）
-            if (current.trim()) {
-              parts.push(current.trim());
-            }
-            current = char;
-          } else if (char === stringChar) {
-            inString = false;
-            current += char;
-            parts.push(current);
-            current = '';
-          } else {
-            current += char;
-          }
-        } else {
-          current += char;
+          // 拼接帧头 + 压缩的JSON + 帧尾
+          return before + minified + after;
+        } catch {
+          // JSON 解析失败，返回原文本
+          return text;
         }
       }
 
-      if (current.trim()) {
-        parts.push(current.trim());
-      }
-
-      return parts.join(' ');
+      // 3. 没有找到 JSON 结构，返回原文本
+      return text;
     }
   };
 
@@ -110,12 +93,17 @@ export default function SendArea({ isConnected }: SendAreaProps) {
         }
         const bytes = [];
         for (let i = 0; i < hexString.length; i += 2) {
-          bytes.push(parseInt(hexString.substr(i, 2), 16));
+          bytes.push(parseInt(hexString.substring(i, i + 2), 16));
         }
         dataToSend = String.fromCharCode(...bytes);
       }
 
       await invoke('send_data', { data: dataToSend });
+
+      // 将数据添加到接收区（由接收区的"显示发送"选项控制）
+      if ((window as any).__addSentDataToReceiveArea) {
+        (window as any).__addSentDataToReceiveArea(dataToSend);
+      }
     } catch (error) {
       alert(`发送失败: ${error}`);
     }
