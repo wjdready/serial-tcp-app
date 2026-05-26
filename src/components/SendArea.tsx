@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import CodeMirror from '@uiw/react-codemirror';
 import { json5 } from 'codemirror-json5';
+import JSON5 from 'json5';
 import { EditorView } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import { createTheme } from '@uiw/codemirror-themes';
@@ -58,31 +59,36 @@ export default function SendArea({ isConnected }: SendAreaProps) {
 
   // 智能压缩：移除多余空格，但保留字符串内的空格
   const minifyJSON = (text: string): string => {
-    // 1. 尝试直接解析完整 JSON
+    // JSON5 可以直接解析带注释的 JSON，无需先移除注释
+    let textToProcess = text.trim();
+
+    // 1. 尝试直接解析完整 JSON5
     try {
-      const parsed = JSON.parse(text);
+      const parsed = JSON5.parse(textToProcess);
       return JSON.stringify(parsed);
-    } catch {
+    } catch (e) {
+      console.log('JSON5 parse failed:', e);
       // 2. 尝试提取并压缩带帧头帧尾的 JSON
-      const jsonMatch = text.match(/[\{\[][\s\S]*[\}\]]/);
+      const jsonMatch = textToProcess.match(/[\{\[][\s\S]*[\}\]]/);
       if (jsonMatch) {
         try {
           const jsonStr = jsonMatch[0];
-          const parsed = JSON.parse(jsonStr);
-          const before = text.substring(0, jsonMatch.index);
-          const after = text.substring(jsonMatch.index! + jsonStr.length);
+          const parsed = JSON5.parse(jsonStr);
+          const before = textToProcess.substring(0, jsonMatch.index);
+          const after = textToProcess.substring(jsonMatch.index! + jsonStr.length);
           const minified = JSON.stringify(parsed);
 
           // 拼接帧头 + 压缩的JSON + 帧尾
           return before + minified + after;
-        } catch {
+        } catch (e2) {
+          console.log('JSON5 parse with frame failed:', e2);
           // JSON 解析失败，返回原文本
-          return text;
+          return textToProcess;
         }
       }
 
       // 3. 没有找到 JSON 结构，返回原文本
-      return text;
+      return textToProcess;
     }
   };
 

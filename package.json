@@ -20,6 +20,7 @@
     "@uiw/codemirror-themes": "^4.25.10",
     "@uiw/react-codemirror": "^4.25.10",
     "codemirror-json5": "^1.0.3",
+    "json5": "^2.2.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-syntax-highlighter": "^16.1.1",
