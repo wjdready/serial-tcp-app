@@ -4,6 +4,10 @@
   border-right: 1px solid #ddd;
   height: 100vh;
   overflow-y: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 }
 
 .config-panel h2 {
@@ -33,6 +37,10 @@
   border-radius: 4px;
   font-size: 14px;
   box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 }
 
 .config-section select:disabled,

@@ -11,6 +11,10 @@
   padding: 10px 15px;
   background-color: #f8f9fa;
   border-bottom: 1px solid #ddd;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 }
 
 .send-header h3 {
@@ -72,6 +76,10 @@
   color: #333;
   outline: none;
   box-sizing: border-box;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
 }
 
 .send-content:disabled {
@@ -96,6 +104,10 @@
   color: #d4d4d4 !important;
   outline: none;
   box-sizing: border-box;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
 }
 
 .send-content-highlighted::placeholder {
@@ -106,21 +118,37 @@
 .code-editor-textarea {
   outline: none !important;
   border: none !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
 }
 
 .send-content-wrapper > div {
   height: 100%;
   overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
 }
 
 .send-content-wrapper textarea {
   outline: none !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
 }
 
 .send-content-wrapper pre {
   margin: 0 !important;
   white-space: pre-wrap !important;
   word-break: break-word !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
 }
 .send-preview {
   border-top: 1px solid #ddd;
