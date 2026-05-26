@@ -19,6 +19,13 @@
   color: #333;
 }
 
+.send-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .send-options label {
   display: flex;
   align-items: center;
@@ -32,8 +39,29 @@
   cursor: pointer;
 }
 
-.send-content {
+.btn-preview {
+  padding: 4px 10px;
+  background-color: #17a2b8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-preview:hover {
+  background-color: #138496;
+}
+
+.send-content-wrapper {
   flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.send-content {
+  width: 100%;
+  height: 100%;
   padding: 15px;
   border: none;
   resize: none;
@@ -43,6 +71,7 @@
   background-color: #fff;
   color: #333;
   outline: none;
+  box-sizing: border-box;
 }
 
 .send-content:disabled {
@@ -52,6 +81,75 @@
 
 .send-content::placeholder {
   color: #adb5bd;
+}
+
+.send-content-highlighted {
+  width: 100%;
+  height: 100%;
+  padding: 15px;
+  border: none;
+  resize: none;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: #1e1e1e !important;
+  color: #d4d4d4 !important;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.send-content-highlighted::placeholder {
+  color: #6c757d !important;
+}
+
+/* 代码编辑器样式 */
+.code-editor-textarea {
+  outline: none !important;
+  border: none !important;
+}
+
+.send-content-wrapper > div {
+  height: 100%;
+  overflow: auto;
+}
+
+.send-content-wrapper textarea {
+  outline: none !important;
+}
+
+.send-content-wrapper pre {
+  margin: 0 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+.send-preview {
+  border-top: 1px solid #ddd;
+  background-color: #f8f9fa;
+  max-height: 150px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-header {
+  padding: 6px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  background-color: #e9ecef;
+  border-bottom: 1px solid #ddd;
+}
+
+.preview-content {
+  flex: 1;
+  margin: 0;
+  padding: 10px 15px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: #333;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
 .send-actions {

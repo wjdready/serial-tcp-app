@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import Editor from 'react-simple-code-editor';
+import { highlight, languages } from 'prismjs';
+import 'prismjs/components/prism-json';
+import 'prismjs/themes/prism-tomorrow.css';
 import './SendArea.css';
 
 interface SendAreaProps {
@@ -9,6 +13,83 @@ interface SendAreaProps {
 export default function SendArea({ isConnected }: SendAreaProps) {
   const [sendText, setSendText] = useState('');
   const [hexMode, setHexMode] = useState(false);
+  const [removeComments, setRemoveComments] = useState(true);
+  const [autoMinify, setAutoMinify] = useState(false);
+  const [highlightEnabled, setHighlightEnabled] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
+
+  // 移除注释（支持 // 和 /* */ 风格）
+  const stripComments = (text: string): string => {
+    // 移除单行注释 //
+    let result = text.replace(/\/\/.*$/gm, '');
+    // 移除多行注释 /* */
+    result = result.replace(/\/\*[\s\S]*?\*\//g, '');
+    return result;
+  };
+
+  // 智能压缩：移除多余空格，但保留字符串内的空格
+  const minifyJSON = (text: string): string => {
+    try {
+      const parsed = JSON.parse(text);
+      return JSON.stringify(parsed);
+    } catch {
+      // 如果不是有效 JSON，进行简单的空格压缩
+      // 保留引号内的内容
+      const parts: string[] = [];
+      let inString = false;
+      let stringChar = '';
+      let current = '';
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const prevChar = i > 0 ? text[i - 1] : '';
+
+        if ((char === '"' || char === "'") && prevChar !== '\\') {
+          if (!inString) {
+            inString = true;
+            stringChar = char;
+            // 添加之前累积的非字符串部分（去除多余空格）
+            if (current.trim()) {
+              parts.push(current.trim());
+            }
+            current = char;
+          } else if (char === stringChar) {
+            inString = false;
+            current += char;
+            parts.push(current);
+            current = '';
+          } else {
+            current += char;
+          }
+        } else {
+          current += char;
+        }
+      }
+
+      if (current.trim()) {
+        parts.push(current.trim());
+      }
+
+      return parts.join(' ');
+    }
+  };
+
+  // 处理发送数据
+  const processData = (text: string): string => {
+    let processed = text;
+
+    // 移除注释
+    if (removeComments) {
+      processed = stripComments(processed);
+    }
+
+    // 自动压缩
+    if (autoMinify) {
+      processed = minifyJSON(processed);
+    }
+
+    return processed.trim();
+  };
 
   const handleSend = async () => {
     if (!sendText.trim()) {
@@ -16,11 +97,11 @@ export default function SendArea({ isConnected }: SendAreaProps) {
     }
 
     try {
-      let dataToSend = sendText;
+      let dataToSend = processData(sendText);
 
       if (hexMode) {
         // 将十六进制字符串转换为字节
-        const hexString = sendText.replace(/\s/g, '');
+        const hexString = dataToSend.replace(/\s/g, '');
         if (!/^[0-9A-Fa-f]*$/.test(hexString)) {
           alert('十六进制格式错误');
           return;
@@ -38,10 +119,15 @@ export default function SendArea({ isConnected }: SendAreaProps) {
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && e.ctrlKey) {
+      e.preventDefault();
       handleSend();
     }
+  };
+
+  const getPreviewData = (): string => {
+    return processData(sendText);
   };
 
   return (
@@ -57,16 +143,80 @@ export default function SendArea({ isConnected }: SendAreaProps) {
             />
             十六进制
           </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={removeComments}
+              onChange={(e) => setRemoveComments(e.target.checked)}
+            />
+            移除注释
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={autoMinify}
+              onChange={(e) => setAutoMinify(e.target.checked)}
+            />
+            自动压缩
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={highlightEnabled}
+              onChange={(e) => setHighlightEnabled(e.target.checked)}
+            />
+            代码高亮
+          </label>
+          <button
+            className="btn-preview"
+            onClick={() => setShowPreview(!showPreview)}
+          >
+            {showPreview ? '隐藏预览' : '显示预览'}
+          </button>
         </div>
       </div>
-      <textarea
-        className="send-content"
-        value={sendText}
-        onChange={(e) => setSendText(e.target.value)}
-        onKeyPress={handleKeyPress}
-        placeholder={hexMode ? "输入十六进制数据 (例如: 48656C6C6F)" : "输入要发送的数据..."}
-        disabled={!isConnected}
-      />
+
+      <div className="send-content-wrapper">
+        {highlightEnabled && !hexMode ? (
+          <Editor
+            value={sendText}
+            onValueChange={setSendText}
+            highlight={(code: string) => highlight(code, languages.json, 'json')}
+            padding={15}
+            style={{
+              fontFamily: '"Courier New", monospace',
+              fontSize: 14,
+              backgroundColor: '#1e1e1e',
+              color: '#d4d4d4',
+              minHeight: '100%',
+              outline: 'none',
+            }}
+            textareaClassName="code-editor-textarea"
+            placeholder="输入要发送的数据...&#10;支持多行和注释"
+          />
+        ) : (
+          <textarea
+            className="send-content"
+            value={sendText}
+            onChange={(e) => setSendText(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={
+              hexMode
+                ? '输入十六进制数据 (例如: 48656C6C6F)'
+                : '输入要发送的数据...\n支持多行和注释'
+            }
+            spellCheck={false}
+          />
+        )}
+      </div>
+
+      {showPreview && (
+        <div className="send-preview">
+          <div className="preview-header">预览（实际发送内容）</div>
+          <pre className="preview-content">{getPreviewData()}</pre>
+        </div>
+      )}
+
       <div className="send-actions">
         <button
           className="btn-send"
