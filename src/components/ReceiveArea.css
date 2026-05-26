@@ -132,5 +132,11 @@
   white-space: pre-wrap !important;
   word-break: break-all !important;
   overflow-wrap: break-word !important;
+  font-size: inherit !important;
+  line-height: 1.5 !important;
+}
+
+.data-packet span {
+  font-size: inherit !important;
 }
 

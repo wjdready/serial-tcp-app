@@ -21,6 +21,7 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
   const [autoFormat, setAutoFormat] = useState(false);
   const [highlightEnabled, setHighlightEnabled] = useState(true);
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
+  const [fontSize, setFontSize] = useState(13);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,6 +45,26 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
       setShouldAutoScroll(false); // 滚动后重置标志
     }
   }, [packets, shouldAutoScroll]);
+
+  // Ctrl + 滚轮缩放
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        setFontSize((prev) => {
+          const delta = e.deltaY > 0 ? -1 : 1;
+          const newSize = prev + delta;
+          return Math.max(10, Math.min(24, newSize)); // 限制在 10-24px
+        });
+      }
+    };
+
+    const element = scrollRef.current;
+    if (element) {
+      element.addEventListener('wheel', handleWheel, { passive: false });
+      return () => element.removeEventListener('wheel', handleWheel);
+    }
+  }, []);
 
   const formatJSON = (data: string): string => {
     // 1. 先尝试直接解析完整 JSON
@@ -172,23 +193,31 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
               {packet.isFormatted ? '▲' : '▼'}
             </button>
           </div>
-          <SyntaxHighlighter
-            language="json"
-            style={vscDarkPlus}
-            customStyle={{
-              margin: 0,
-              padding: '10px',
-              fontSize: '13px',
-              background: '#1e1e1e',
-              borderRadius: '4px',
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word',
-            }}
-            wrapLines={true}
-            wrapLongLines={true}
-          >
-            {packet.data}
-          </SyntaxHighlighter>
+          <div style={{ fontSize: `${fontSize}px` }}>
+            <SyntaxHighlighter
+              language="json"
+              style={vscDarkPlus}
+              customStyle={{
+                margin: 0,
+                padding: '10px',
+                fontSize: 'inherit',
+                background: '#1e1e1e',
+                borderRadius: '4px',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+              }}
+              wrapLines={true}
+              wrapLongLines={true}
+              codeTagProps={{
+                style: {
+                  fontSize: 'inherit',
+                  lineHeight: '1.5',
+                }
+              }}
+            >
+              {packet.data}
+            </SyntaxHighlighter>
+          </div>
         </div>
       );
     }
@@ -208,7 +237,9 @@ export default function ReceiveArea({ messages, onClear }: ReceiveAreaProps) {
             {packet.isFormatted ? '▲' : '▼'}
           </button>
         </div>
-        <pre className="packet-text">{packet.data}</pre>
+        <pre className="packet-text" style={{ fontSize: `${fontSize}px` }}>
+          {packet.data}
+        </pre>
       </div>
     );
   };

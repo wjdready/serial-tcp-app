@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import Editor from 'react-simple-code-editor';
 import { highlight, languages } from 'prismjs';
@@ -17,6 +17,8 @@ export default function SendArea({ isConnected }: SendAreaProps) {
   const [autoMinify, setAutoMinify] = useState(false);
   const [highlightEnabled, setHighlightEnabled] = useState(true);
   const [showPreview, setShowPreview] = useState(false);
+  const [fontSize, setFontSize] = useState(14);
+  const editorRef = useRef<HTMLDivElement>(null);
 
   // 移除注释（支持 // 和 /* */ 风格）
   const stripComments = (text: string): string => {
@@ -130,6 +132,26 @@ export default function SendArea({ isConnected }: SendAreaProps) {
     return processData(sendText);
   };
 
+  // Ctrl + 滚轮缩放
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        setFontSize((prev) => {
+          const delta = e.deltaY > 0 ? -1 : 1;
+          const newSize = prev + delta;
+          return Math.max(10, Math.min(24, newSize)); // 限制在 10-24px
+        });
+      }
+    };
+
+    const element = editorRef.current;
+    if (element) {
+      element.addEventListener('wheel', handleWheel, { passive: false });
+      return () => element.removeEventListener('wheel', handleWheel);
+    }
+  }, []);
+
   return (
     <div className="send-area">
       <div className="send-header">
@@ -176,7 +198,7 @@ export default function SendArea({ isConnected }: SendAreaProps) {
         </div>
       </div>
 
-      <div className="send-content-wrapper">
+      <div className="send-content-wrapper" ref={editorRef}>
         {highlightEnabled && !hexMode ? (
           <Editor
             value={sendText}
@@ -185,7 +207,7 @@ export default function SendArea({ isConnected }: SendAreaProps) {
             padding={15}
             style={{
               fontFamily: '"Courier New", monospace',
-              fontSize: 14,
+              fontSize: fontSize,
               backgroundColor: '#1e1e1e',
               color: '#d4d4d4',
               minHeight: '100%',
@@ -206,6 +228,7 @@ export default function SendArea({ isConnected }: SendAreaProps) {
                 : '输入要发送的数据...\n支持多行和注释'
             }
             spellCheck={false}
+            style={{ fontSize: `${fontSize}px` }}
           />
         )}
       </div>
